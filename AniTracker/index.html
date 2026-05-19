@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AniTracker</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+         En-tête commun (visible sur toutes les pages sauf #/auth ;
+         le contenu de la nav bascule selon l'état de connexion)
+         ============================================================ -->
+    <header class="topbar" id="topbar">
+        <div class="container">
+            <a href="#/home" class="brand">AniTracker<span class="dot">.</span></a>
+            <nav id="topbar-nav">
+                <a href="#/home">Accueil</a>
+                <a href="#/search" data-action="open-search">Recherche</a>
+                <a href="#/me/watchlist" data-auth-only hidden>Watchlist</a>
+                <a href="#/me"           data-auth-only hidden>Profil</a>
+                <a href="#"  data-action="logout" data-auth-only hidden>Déconnexion</a>
+                <a href="#/auth"         data-anon-only>Se connecter</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Bannière d'erreur (5xx, réseau) — masquée par défaut -->
+    <div id="error-banner" class="banner-error" hidden></div>
+
+    <!-- ============================================================
+         Conteneur principal — rempli dynamiquement par app.js
+         ============================================================ -->
+    <main id="app" class="container"></main>
+
+    <!-- Zone de toasts (erreurs métier) -->
+    <div id="toast-area"></div>
+
+
+    <!-- ============================================================
+         Template — écran « Connexion / Inscription »
+         ============================================================ -->
+    <template id="screen-auth">
+        <section class="auth-wrap">
+            <h1>AniTracker<span style="color:#c00">.</span></h1>
+            <p class="meta">Suivez vos animés, partagez vos avis.</p>
+
+            <div class="auth-tabs">
+                <button type="button" data-mode="login" class="active">Connexion</button>
+                <button type="button" data-mode="register">Inscription</button>
+            </div>
+
+            <form class="auth-form" data-mode="login">
+                <div class="field" data-only="register" hidden>
+                    <label for="auth-username">Pseudo</label>
+                    <input type="text" id="auth-username" name="username"
+                           autocomplete="username" minlength="3" maxlength="30">
+                </div>
+                <div class="field">
+                    <label for="auth-email">E-mail</label>
+                    <input type="email" id="auth-email" name="email"
+                           autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="auth-password">Mot de passe</label>
+                    <input type="password" id="auth-password" name="password"
+                           autocomplete="current-password" required minlength="6">
+                </div>
+                <button type="submit" class="btn primary" style="margin-top:16px">
+                    Entrer →
+                </button>
+            </form>
+        </section>
+    </template>
+
+
+    <!-- ============================================================
+         Template — écran « Accueil »
+         ============================================================ -->
+    <template id="screen-home">
+        <section class="hero" data-section="discovery">
+            <img class="cover" alt="" data-bind="imageUrl">
+            <div>
+                <span class="accent-bar"></span>
+                <p class="label">Découverte du moment</p>
+                <h1 class="hero" data-bind="title"></h1>
+                <p class="meta meta-line">
+                    <span><strong data-bind="score">—</strong> ★</span>
+                    <span><strong data-bind="episodes">—</strong> épisodes</span>
+                    <span data-bind="studio"></span>
+                </p>
+                <a class="btn primary" data-action="open-anime" style="margin-top:24px">
+                    Voir la fiche →
+                </a>
+            </div>
+        </section>
+
+        <section data-section="seasonal">
+            <h2 class="section-title">Cette saison</h2>
+            <div class="card-grid" data-list="seasonal"></div>
+        </section>
+
+        <section data-section="top">
+            <h2 class="section-title">Top mondial</h2>
+            <table class="toplist">
+                <tbody data-list="top"></tbody>
+            </table>
+        </section>
+    </template>
+
+
+    <!-- ============================================================
+         Template — écran « Détail d'un animé »
+         ============================================================ -->
+    <template id="screen-anime">
+        <a href="#/home" class="btn ghost"
+           style="margin:24px 0; padding-left:0">← retour</a>
+
+        <section class="hero">
+            <img class="cover" alt="" data-bind="imageUrl">
+            <div>
+                <span class="accent-bar"></span>
+                <p class="label" data-bind="malIdLabel">MAL #—</p>
+                <h1 class="hero" data-bind="title"></h1>
+                <p class="meta meta-line">
+                    <span data-bind="season">—</span>
+                    <span><strong data-bind="episodes">—</strong> épisodes</span>
+                    <span data-bind="studio"></span>
+                    <span><strong data-bind="score">—</strong> ★</span>
+                </p>
+                <p class="meta" style="margin-top:16px" data-list="genres"></p>
+            </div>
+        </section>
+
+        <section data-section="synopsis">
+            <h2 class="section-title">Synopsis</h2>
+            <p data-bind="synopsis" style="max-width: 70ch"></p>
+        </section>
+
+        <section data-section="watchlist" data-auth-only hidden>
+            <h2 class="section-title">Ma watchlist</h2>
+            <div class="tabs" data-bind="watchlist-tabs">
+                <div class="tab" data-status="PLAN_TO_WATCH">À voir</div>
+                <div class="tab" data-status="WATCHING">En cours</div>
+                <div class="tab" data-status="COMPLETED">Terminé</div>
+                <div class="tab" data-status="DROPPED">Abandonné</div>
+            </div>
+            <button class="btn danger" data-action="watchlist-remove" hidden>
+                Retirer de ma watchlist
+            </button>
+        </section>
+
+        <section data-section="reviews">
+            <h2 class="section-title">Avis (<span data-bind="reviewCount">0</span>)</h2>
+
+            <div data-auth-only hidden style="margin: 24px 0">
+                <details data-bind="review-form-container">
+                    <summary class="btn primary">Écrire un avis</summary>
+                    <form class="review-form" style="margin-top:24px">
+                        <div class="field">
+                            <label for="review-rating">Note (1–10)</label>
+                            <input type="number" id="review-rating" name="rating"
+                                   min="1" max="10" required>
+                        </div>
+                        <div class="field">
+                            <label for="review-comment">Commentaire</label>
+                            <textarea id="review-comment" name="comment"
+                                      maxlength="2000" required></textarea>
+                        </div>
+                        <button type="submit" class="btn primary">Publier</button>
+                    </form>
+                </details>
+            </div>
+
+            <div class="reviews-list" data-list="reviews"></div>
+        </section>
+    </template>
+
+
+    <!-- ============================================================
+         Template — écran « Watchlist »
+         ============================================================ -->
+    <template id="screen-watchlist">
+        <h1 class="section-title" style="margin-top: 48px">Ma watchlist</h1>
+
+        <div class="tabs">
+            <div class="tab" data-status="PLAN_TO_WATCH">
+                À voir <span class="count" data-count="PLAN_TO_WATCH">0</span>
+            </div>
+            <div class="tab active" data-status="WATCHING">
+                En cours <span class="count" data-count="WATCHING">0</span>
+            </div>
+            <div class="tab" data-status="COMPLETED">
+                Terminé <span class="count" data-count="COMPLETED">0</span>
+            </div>
+            <div class="tab" data-status="DROPPED">
+                Abandonné <span class="count" data-count="DROPPED">0</span>
+            </div>
+        </div>
+
+        <div class="card-grid" data-list="entries"></div>
+
+        <p data-bind="empty" class="meta" hidden
+           style="text-align:center; padding: 64px 0">
+            Aucun animé dans cette catégorie.
+        </p>
+    </template>
+
+
+    <!-- ============================================================
+         Template — écran « Profil / statistiques »
+         ============================================================ -->
+    <template id="screen-profile">
+        <h1 class="section-title" style="margin-top: 48px"
+            data-bind="username">—</h1>
+        <p class="meta">Profil</p>
+
+        <h2 class="section-title">Watchlist</h2>
+        <div class="stat-grid">
+            <div class="stat">
+                <p class="stat-label">À voir</p>
+                <p class="stat-value" data-bind="planToWatch">0</p>
+            </div>
+            <div class="stat">
+                <p class="stat-label">En cours</p>
+                <p class="stat-value" data-bind="watching">0</p>
+            </div>
+            <div class="stat">
+                <p class="stat-label">Terminé</p>
+                <p class="stat-value" data-bind="completed">0</p>
+            </div>
+            <div class="stat">
+                <p class="stat-label">Abandonné</p>
+                <p class="stat-value" data-bind="dropped">0</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">Avis</h2>
+        <div class="stat-grid">
+            <div class="stat">
+                <p class="stat-label">Avis publiés</p>
+                <p class="stat-value" data-bind="reviewCount">0</p>
+            </div>
+            <div class="stat">
+                <p class="stat-label">Note moyenne</p>
+                <p class="stat-value" data-bind="averageRating">—</p>
+            </div>
+        </div>
+    </template>
+
+
+    <!-- ============================================================
+         Template — écran « Recherche »
+         ============================================================ -->
+    <template id="screen-search">
+        <h1 class="section-title" style="margin-top: 48px">
+            Recherche
+            <span style="color:#666" data-bind="query-label"></span>
+        </h1>
+
+        <form class="search-form" style="margin: 24px 0">
+            <div class="field">
+                <label for="search-q">Mot-clé</label>
+                <input type="search" id="search-q" name="q" required>
+            </div>
+            <button type="submit" class="btn primary">Chercher</button>
+        </form>
+
+        <div class="card-grid" data-list="results"></div>
+
+        <div style="display:flex; justify-content:space-between;
+                    margin-top: 32px">
+            <button class="btn" data-action="prev-page" hidden>← Page précédente</button>
+            <button class="btn" data-action="next-page" hidden>Page suivante →</button>
+        </div>
+    </template>
+
+
+    <!-- ============================================================
+         Sous-templates réutilisables
+         ============================================================ -->
+
+    <!-- Carte d'animé (utilisée par seasonal, watchlist, search) -->
+    <template id="card-anime">
+        <div class="card" data-action="open-anime">
+            <img class="cover" alt="" data-bind="imageUrl">
+            <p class="card-title" data-bind="title"></p>
+            <p class="card-meta">
+                <span data-bind="score"></span>
+                <span data-bind="meta-extra"></span>
+            </p>
+        </div>
+    </template>
+
+    <!-- Ligne du top (table row) -->
+    <template id="row-top">
+        <tr data-action="open-anime">
+            <td class="rank" data-bind="rank"></td>
+            <td class="title" data-bind="title"></td>
+            <td class="score" data-bind="score"></td>
+        </tr>
+    </template>
+
+    <!-- Carte d'avis -->
+    <template id="card-review">
+        <article class="review">
+            <header class="review-head">
+                <span class="review-author" data-bind="username">—</span>
+                <span class="review-rating" data-bind="rating">—/10</span>
+                <span class="review-date" data-bind="createdAt"></span>
+            </header>
+            <p class="review-body" data-bind="comment"></p>
+            <footer class="review-foot">
+                <span class="like" data-action="toggle-like">
+                    <span data-bind="likes">0</span>
+                </span>
+                <button class="btn ghost" data-action="edit-review" data-owner-only hidden>
+                    ✎ modifier
+                </button>
+                <button class="btn ghost" data-action="delete-review" data-owner-only hidden>
+                    🗑 supprimer
+                </button>
+            </footer>
+        </article>
+    </template>
+
+    <!-- Tag de genre -->
+    <template id="badge-genre">
+        <span style="margin-right: 8px; border: 1px solid #ccc; padding: 2px 8px; font-size: 12px; color: #666">
+            <span data-bind="name"></span>
+        </span>
+    </template>
+
+
+    <!-- ============================================================
+         Application
+         ============================================================ -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
