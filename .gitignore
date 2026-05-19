@@ -1,0 +1,51 @@
+# ===== OS / filesystem =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Editor / IDE local files =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ===== Eclipse 项目元文件 =====
+# 默认全局忽略，但 AniTracker 项目必须保留（让老师 Import 即用）
+.classpath
+.project
+.settings/
+!AniTracker/.classpath
+!AniTracker/.project
+!AniTracker/.settings/
+!AniTracker/.settings/**
+
+# ===== Java 编译产物 =====
+# Tomcat/Eclipse 会自动重新编译，不需要进 git
+*.class
+target/
+build/
+out/
+bin/
+
+# ===== Java Web 打包产物 =====
+*.war
+*.ear
+
+# ===== AI 助手 / 本地工具状态 =====
+.claude/
+.cursor/
+.aider*
+
+# ===== 日志和临时文件 =====
+*.log
+logs/
+tmp/
+temp/
+
+# ===== 本地环境 / 密钥 =====
+.env
+.env.*
+!.env.example
+local.properties
+/.metadata/
