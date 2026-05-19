@@ -34,7 +34,7 @@ Prérequis :
 
 - **Eclipse IDE for Enterprise Java and Web Developers** (la version Java standard n'inclut pas le support Tomcat)
 - **JDK 11** (le `.classpath` est figé sur `JavaSE-11`)
-- **Apache Tomcat 9.0.x** décompressé localement (⚠️ pas Tomcat 10+, qui utilise `jakarta.*` au lieu de `javax.servlet.*`)
+- **Apache Tomcat 9.0.x** décompressé localement 
 
 ### 1. Enregistrer le runtime Tomcat 9 dans Eclipse
 
