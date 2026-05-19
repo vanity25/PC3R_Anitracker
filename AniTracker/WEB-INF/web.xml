@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+	version="4.0">
+
+	<display-name>AniTracker</display-name>
+
+	<!-- ============================================================ -->
+	<!-- Page d'accueil                                                -->
+	<!-- ============================================================ -->
+	<welcome-file-list>
+		<welcome-file>index.html</welcome-file>
+	</welcome-file-list>
+
+	<!-- ============================================================ -->
+	<!-- Listener : initialise les DAO en mémoire et le scheduler      -->
+	<!-- Jikan au démarrage de l'application, les arrête à l'arrêt.    -->
+	<!-- ============================================================ -->
+	<listener>
+		<listener-class>AppContextListener</listener-class>
+	</listener>
+
+	<!-- ============================================================ -->
+	<!-- Filtre d'authentification : protège les endpoints qui ne sont -->
+	<!-- pas dans la liste blanche (voir AuthFilter.java).             -->
+	<!-- ============================================================ -->
+	<filter>
+		<filter-name>authFilter</filter-name>
+		<filter-class>AuthFilter</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>authFilter</filter-name>
+		<url-pattern>/api/*</url-pattern>
+	</filter-mapping>
+
+	<!-- ============================================================ -->
+	<!-- Servlets                                                      -->
+	<!-- ============================================================ -->
+
+	<!-- /api/users : inscription (POST), profil courant (GET/PUT) -->
+	<servlet>
+		<servlet-name>userServlet</servlet-name>
+		<servlet-class>UserServlet</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>userServlet</servlet-name>
+		<url-pattern>/api/users/*</url-pattern>
+	</servlet-mapping>
+
+	<!-- /api/sessions : login (POST), logout (DELETE /current) -->
+	<servlet>
+		<servlet-name>sessionServlet</servlet-name>
+		<servlet-class>SessionServlet</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>sessionServlet</servlet-name>
+		<url-pattern>/api/sessions/*</url-pattern>
+	</servlet-mapping>
+
+	<!-- /api/anime : seasonal / top / search / discovery / detail -->
+	<servlet>
+		<servlet-name>animeServlet</servlet-name>
+		<servlet-class>AnimeServlet</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>animeServlet</servlet-name>
+		<url-pattern>/api/anime/*</url-pattern>
+	</servlet-mapping>
+
+	<!-- /api/watchlist : CRUD sur la liste personnelle -->
+	<servlet>
+		<servlet-name>watchlistServlet</servlet-name>
+		<servlet-class>WatchlistServlet</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>watchlistServlet</servlet-name>
+		<url-pattern>/api/watchlist/*</url-pattern>
+	</servlet-mapping>
+
+	<!-- /api/reviews : CRUD + like/unlike -->
+	<servlet>
+		<servlet-name>reviewServlet</servlet-name>
+		<servlet-class>ReviewServlet</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>reviewServlet</servlet-name>
+		<url-pattern>/api/reviews/*</url-pattern>
+	</servlet-mapping>
+
+	<!-- /api/stats : statistiques de l'utilisateur courant ou d'un autre -->
+	<servlet>
+		<servlet-name>statsServlet</servlet-name>
+		<servlet-class>StatsServlet</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>statsServlet</servlet-name>
+		<url-pattern>/api/stats/*</url-pattern>
+	</servlet-mapping>
+
+	<!-- ============================================================ -->
+	<!-- Configuration de session                                      -->
+	<!-- ============================================================ -->
+	<session-config>
+		<session-timeout>30</session-timeout>
+		<cookie-config>
+			<http-only>true</http-only>
+		</cookie-config>
+		<tracking-mode>COOKIE</tracking-mode>
+	</session-config>
+
+</web-app>
