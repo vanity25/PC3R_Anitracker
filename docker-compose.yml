@@ -1,0 +1,11 @@
+# Lancement : docker compose up
+# Puis ouvrir http://localhost:8080/AniTracker
+
+services:
+  anitracker:
+    build: .
+    image: anitracker:latest
+    container_name: anitracker
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

@@ -1,0 +1,26 @@
+# Git
+.git/
+.gitignore
+
+# Eclipse / IDE
+.classpath
+.project
+.settings/
+.idea/
+.vscode/
+
+# Java build artifacts (recompilés dans l'image)
+*.class
+target/
+build/
+out/
+bin/
+
+# Docs et PDF (inutiles à l'exécution)
+*.md
+*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
